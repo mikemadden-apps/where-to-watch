@@ -1,0 +1,55 @@
+name: WhereToWatch
+options:
+  bundleIdPrefix: com.mikemadden
+  deploymentTarget:
+    iOS: "18.0"
+settings:
+  base:
+    VERSIONING_SYSTEM: apple-generic
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  WhereToWatch:
+    type: application
+    platform: iOS
+    sources:
+      - WhereToWatch
+    entitlements:
+      path: WhereToWatch/WhereToWatch.entitlements
+      properties:
+        com.apple.developer.ubiquity-kvstore-identifier: $(TeamIdentifierPrefix)$(CFBundleIdentifier)
+    info:
+      path: WhereToWatch/Info.plist
+      properties:
+        CFBundleDisplayName: Where to Watch
+        CFBundleName: WhereToWatch
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        TMDBToken: $(TMDB_TOKEN)
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.$(DEVELOPMENT_TEAM).wheretowatch
+        PRODUCT_NAME: WhereToWatch
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTS_MACCATALYST: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: ""
+        GENERATE_INFOPLIST_FILE: NO
+        # TMDB API Read Access Token. Set the TMDB_TOKEN repository secret;
+        # the TestFlight build passes it in. For local Xcode runs, put it here
+        # (don't commit it) or paste it in the app's Services tab.
+        TMDB_TOKEN: ""
