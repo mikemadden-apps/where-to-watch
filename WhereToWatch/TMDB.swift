@@ -16,7 +16,7 @@ struct TMDB {
         case noToken, http(Int)
         var errorDescription: String? {
             switch self {
-            case .noToken: return "No TMDB key. Add the TMDB_TOKEN secret to the repo and rebuild, or paste a token in Settings."
+            case .noToken: return "No TMDB key. Add the TMDB_TOKEN secret to the repo and rebuild, or paste a token at the bottom of the Services tab."
             case .http(401): return "TMDB rejected the key (401). Check the API Read Access Token."
             case .http(let c): return "TMDB error \(c). Try again."
             }
