@@ -31,13 +31,14 @@ Uses the organization's signing secrets like the other apps (`TEAMID`,
 3. **iCloud container** (for sharing the list), same as the Budget app:
    - [developer.apple.com](https://developer.apple.com/account/resources/identifiers/list/cloudContainer)
      → Identifiers → filter **iCloud Containers** → **+** →
-     `iCloud.com.TEAMID.wheretowatch`.
+     `iCloud.com.TEAMID.wheretowatch` (this one really is the word TEAMID;
+     the app uses that exact container name).
    - **App IDs** → `com.TEAMID.wheretowatch` → iCloud → **Configure** →
      tick that container → **Save**.
    - **Actions → 1. Add identifier** again, so the profile includes it.
 4. **CloudKit record type** (browser only, no Xcode):
    [CloudKit Console](https://icloud.developer.apple.com/) →
-   `iCloud.com.TEAMID.wheretowatch` → **Development** → Schema → Record
+   `iCloud.com.TEAMID.wheretowatch` (literally) → **Development** → Schema → Record
    Types → **+** → name it `Services` → add a field `providers`, type
    **String** → Save. Then **Deploy Schema Changes…** to Production.
 5. **App Store Connect → Apps → + → New App**: iOS, name "Where to Watch"

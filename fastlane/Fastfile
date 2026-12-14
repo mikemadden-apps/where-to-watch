@@ -73,7 +73,7 @@ platform :ios do
       ents = sh("security cms -D -i '#{path}' | plutil -extract Entitlements xml1 -o - -", log: false)
       containers = ents.scan(/iCloud\.[^<]+/).uniq
       UI.important("iCloud containers in the profile: #{containers.empty? ? '(none)' : containers.join(', ')}")
-      UI.important("Expected: iCloud.#{BUNDLE_ID}")
+      UI.important("Expected: iCloud.com.TEAMID.wheretowatch (literally)")
       caps = bundle.get_capabilities.map(&:capability_type)
       UI.important("Capabilities on the App ID: #{caps.join(', ')}")
     end

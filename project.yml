@@ -18,8 +18,10 @@ targets:
       path: WhereToWatch/WhereToWatch.entitlements
       properties:
         com.apple.developer.ubiquity-kvstore-identifier: $(TeamIdentifierPrefix)$(CFBundleIdentifier)
+        # The container was created with this exact name (the word TEAMID,
+        # not the team ID); container names are just labels, so that's fine.
         com.apple.developer.icloud-container-identifiers:
-          - iCloud.$(PRODUCT_BUNDLE_IDENTIFIER)
+          - iCloud.com.TEAMID.wheretowatch
         com.apple.developer.icloud-services:
           - CloudKit
     info:
@@ -34,7 +36,7 @@ targets:
         UILaunchScreen: {}
         TMDBToken: $(TMDB_TOKEN)
         CKSharingSupported: true
-        CloudKitContainerID: iCloud.$(PRODUCT_BUNDLE_IDENTIFIER)
+        CloudKitContainerID: iCloud.com.TEAMID.wheretowatch
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft
