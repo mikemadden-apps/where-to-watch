@@ -66,6 +66,17 @@ platform :ios do
       git_basic_authorization: match_auth,
       app_identifier: [BUNDLE_ID]
     )
+
+    # Show what Apple put in the profile, to diagnose signing errors.
+    path = ENV["sigh_#{BUNDLE_ID}_appstore_profile-path"]
+    if path && File.exist?(path)
+      ents = sh("security cms -D -i '#{path}' | plutil -extract Entitlements xml1 -o - -", log: false)
+      containers = ents.scan(/iCloud\.[^<]+/).uniq
+      UI.important("iCloud containers in the profile: #{containers.empty? ? '(none)' : containers.join(', ')}")
+      UI.important("Expected: iCloud.#{BUNDLE_ID}")
+      caps = bundle.get_capabilities.map(&:capability_type)
+      UI.important("Capabilities on the App ID: #{caps.join(', ')}")
+    end
   end
 
   desc "Build a signed IPA"
