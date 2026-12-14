@@ -43,7 +43,7 @@ jobs:
             xcrun simctl install "$dev" "$APP"
             for screen in search browse services; do
               xcrun simctl terminate "$dev" com.example.wheretowatch 2>/dev/null || true
-              xcrun simctl launch "$dev" com.example.wheretowatch -tab "$screen"
+              xcrun simctl launch "$dev" com.example.wheretowatch -tab "$screen" -noCloud
               sleep 7
               xcrun simctl io "$dev" screenshot "shots/${prefix}-${screen}.png"
             done

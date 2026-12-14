@@ -1,7 +1,7 @@
 name: 1. Add identifier
 run-name: Add identifier
 
-# Registers the app's bundle ID with Apple (with iCloud and Push), and makes
+# Registers the app's bundle ID with Apple (with iCloud), and makes
 # its App Store provisioning profile in your Match-Secrets repository.
 # Run it again after assigning the iCloud container to the App ID.
 on:
@@ -45,4 +45,4 @@ jobs:
         run: |
           bundle exec fastlane identifiers
           echo "### Next step" >> $GITHUB_STEP_SUMMARY
-          echo "See the README's setup steps: the bundle ID is **com.YOUR-TEAM-ID.wheretowatch** (GitHub hides your team ID here)." >> $GITHUB_STEP_SUMMARY
+          echo "See the README's setup steps: the bundle ID is **com.YOUR-TEAM-ID.wheretowatch** and the iCloud container is **iCloud.com.YOUR-TEAM-ID.wheretowatch** (GitHub hides your team ID here)." >> $GITHUB_STEP_SUMMARY

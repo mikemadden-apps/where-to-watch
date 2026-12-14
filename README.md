@@ -8,7 +8,9 @@ buy. Also:
 - **On My Services**: what's popular right now on the services you have
 - **Siri / Shortcuts**: "Where to watch in Where to Watch" → it asks for a
   title and answers out loud
-- Your service picks sync across your devices through iCloud
+- **Shared with family**: Services → Share with family sends an
+  invitation; whoever accepts sees the same list, and changes either of you
+  make sync to both (iCloud/CloudKit, no server)
 
 Runs on iPhone, iPad and Mac (the iPad app, via TestFlight). Data comes from
 [TMDB](https://www.themoviedb.org); streaming availability comes from
@@ -25,13 +27,26 @@ Uses the organization's signing secrets like the other apps (`TEAMID`,
    Actions secret **`TMDB_TOKEN`**. It's built into the app, so nobody has to
    enter it.
 2. **Actions → 1. Add identifier → Run workflow** (registers
-   `com.TEAMID.wheretowatch` with iCloud for syncing your service picks).
-3. **App Store Connect → Apps → + → New App**: iOS, name "Where to Watch"
+   `com.TEAMID.wheretowatch` with iCloud).
+3. **iCloud container** (for sharing the list), same as the Budget app:
+   - [developer.apple.com](https://developer.apple.com/account/resources/identifiers/list/cloudContainer)
+     → Identifiers → filter **iCloud Containers** → **+** →
+     `iCloud.com.TEAMID.wheretowatch`.
+   - **App IDs** → `com.TEAMID.wheretowatch` → iCloud → **Configure** →
+     tick that container → **Save**.
+   - **Actions → 1. Add identifier** again, so the profile includes it.
+4. **CloudKit record type** (browser only, no Xcode):
+   [CloudKit Console](https://icloud.developer.apple.com/) →
+   `iCloud.com.TEAMID.wheretowatch` → **Development** → Schema → Record
+   Types → **+** → name it `Services` → add a field `providers`, type
+   **String** → Save. Then **Deploy Schema Changes…** to Production.
+5. **App Store Connect → Apps → + → New App**: iOS, name "Where to Watch"
    (or any free name), bundle ID `com.TEAMID.wheretowatch`, any SKU.
-4. **Actions → 2. Build to TestFlight → Run workflow**, then add testers in
+6. **Actions → 2. Build to TestFlight → Run workflow**, then add testers in
    App Store Connect → TestFlight.
-
-No Xcode step is needed (there's no CloudKit database).
+7. In the app: pick your services, then **Services → Share with family**
+   and send the invitation to Mindy. She opens it on her iPhone (with the app
+   installed from TestFlight) and the list appears.
 
 **0. Check build** compiles on every push. **5. Screenshots** runs it in the
 Simulator against the real TMDB API (needs the secret).

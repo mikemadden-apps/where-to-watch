@@ -2,9 +2,15 @@ import SwiftUI
 
 @main
 struct WhereToWatchApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+    @Environment(\.scenePhase) private var scenePhase
+
     var body: some Scene {
         WindowGroup {
             RootView()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await HouseholdSync.shared.pull() } }
         }
     }
 }
@@ -364,6 +370,7 @@ struct BrowseView: View {
 
 struct ServicesView: View {
     @ObservedObject private var mine = MyServices.shared
+    @ObservedObject private var household = HouseholdSync.shared
     @State private var all: [TMDB.Provider] = []
     @State private var filter = ""
     @State private var error: String?
@@ -376,6 +383,7 @@ struct ServicesView: View {
 
     var body: some View {
         List {
+            familySection
             if !mine.selected.isEmpty {
                 Section("Yours") {
                     ForEach(mine.selected) { p in serviceRow(p) }
@@ -401,10 +409,41 @@ struct ServicesView: View {
             }
         }
         .navigationTitle("My Services")
+        .refreshable { await household.pull() }
         .searchable(text: $filter, prompt: "Find a service")
         .task {
             guard all.isEmpty else { return }
             do { all = try await TMDB.allProviders() } catch { self.error = error.localizedDescription }
+        }
+    }
+
+    @ViewBuilder private var familySection: some View {
+        Section {
+            if household.isMember {
+                Label("Shared by \(household.ownerName ?? "family")", systemImage: "person.2.fill")
+            } else {
+                Button {
+                    Task { await household.share() }
+                } label: {
+                    HStack {
+                        Label("Share with family", systemImage: "person.crop.circle.badge.plus")
+                        Spacer()
+                        if household.working { ProgressView() }
+                    }
+                }
+                if let who = household.participants {
+                    LabeledContent("Shared with", value: who)
+                }
+            }
+            if let status = household.status {
+                Text(status).font(.caption).foregroundStyle(.orange)
+            }
+        } header: {
+            Text("Family")
+        } footer: {
+            Text(household.isMember
+                 ? "This list is shared. Changes you make here update everyone's."
+                 : "Send an invitation once; whoever accepts sees this same list, and changes either of you make sync to both.")
         }
     }
 

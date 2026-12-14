@@ -1,8 +1,8 @@
 import Foundation
 import SwiftUI
 
-/// The services you have. Synced across your own devices with iCloud
-/// key-value storage.
+/// The services you have. Shared with family through iCloud (HouseholdSync),
+/// and cached on each device.
 @MainActor
 final class MyServices: ObservableObject {
     static let shared = MyServices()
@@ -39,6 +39,15 @@ final class MyServices: ObservableObject {
 
     func toggle(_ p: TMDB.Provider) {
         if isSelected(p) { selected.removeAll { $0.providerId == p.providerId } } else { selected.append(p) }
+        save()
+        let list = selected
+        Task { await HouseholdSync.shared.push(list) }
+    }
+
+    /// The family's shared list arrived from iCloud.
+    func replace(with list: [TMDB.Provider]) {
+        guard list != selected else { return }
+        selected = list
         save()
     }
 
