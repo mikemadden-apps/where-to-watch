@@ -385,8 +385,12 @@ struct ServicesView: View {
         List {
             familySection
             if !mine.selected.isEmpty {
-                Section("Yours") {
-                    ForEach(mine.selected) { p in serviceRow(p) }
+                Section {
+                    ForEach(mine.selected) { p in serviceRow(p, signIn: true) }
+                } header: {
+                    Text("Yours")
+                } footer: {
+                    Text("Sign in opens the service's app or sign-in page, where your iPhone offers the saved login. To share logins with family, put them in a shared group in the Passwords app; this app never sees them.")
                 }
             }
             Section {
@@ -447,15 +451,25 @@ struct ServicesView: View {
         }
     }
 
-    private func serviceRow(_ p: TMDB.Provider) -> some View {
-        Button { mine.toggle(p) } label: {
-            HStack {
-                ProviderRow(provider: p, note: nil)
-                Image(systemName: mine.isSelected(p) ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(mine.isSelected(p) ? Color.green : Color.secondary)
+    private func serviceRow(_ p: TMDB.Provider, signIn: Bool = false) -> some View {
+        HStack {
+            Button { mine.toggle(p) } label: {
+                HStack {
+                    ProviderRow(provider: p, note: nil)
+                    Image(systemName: mine.isSelected(p) ? "checkmark.circle.fill" : "circle")
+                        .foregroundStyle(mine.isSelected(p) ? Color.green : Color.secondary)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.borderless)
+            .foregroundStyle(.primary)
+            if signIn {
+                Link("Sign in", destination: SignIn.url(for: p))
+                    .font(.caption.bold())
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
             }
         }
-        .foregroundStyle(.primary)
     }
 }
 

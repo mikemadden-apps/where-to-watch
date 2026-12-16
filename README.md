@@ -11,6 +11,10 @@ buy. Also:
 - **Shared with family**: Services → Share with family sends an
   invitation; whoever accepts sees the same list, and changes either of you
   make sync to both (iCloud/CloudKit, no server)
+- **Sign in**: each of your services has a Sign in button that opens its app
+  or sign-in page, where iCloud Keychain AutoFill offers the login. To share
+  logins with family, keep them in a shared group in the Passwords app
+  (Passwords → + → New Shared Group). The app never sees or stores passwords.
 
 Runs on iPhone, iPad and Mac (the iPad app, via TestFlight). Data comes from
 [TMDB](https://www.themoviedb.org); streaming availability comes from
