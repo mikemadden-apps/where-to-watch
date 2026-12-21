@@ -40,19 +40,29 @@ struct RootView: View {
 final class AvailabilityCache: ObservableObject {
     static let shared = AvailabilityCache()
     @Published private(set) var values: [String: TMDB.Availability?] = [:]
-    private var inFlight = Set<String>()
+    /// Titles whose last lookup failed. They're looked up again next time.
+    @Published private(set) var failed = Set<String>()
+    private var inFlight: [String: Task<Void, Never>] = [:]
 
     func get(_ t: TMDB.Title) -> TMDB.Availability?? { values[t.key] }
 
     func load(_ t: TMDB.Title) async {
-        guard values[t.key] == nil, !inFlight.contains(t.key) else { return }
-        inFlight.insert(t.key)
-        defer { inFlight.remove(t.key) }
-        if let a = try? await TMDB.availability(t.kind, id: t.id) {
-            values[t.key] = .some(a)
-        } else {
-            values[t.key] = .some(nil)
+        guard values[t.key] == nil else { return }
+        if let running = inFlight[t.key] { return await running.value }
+        // Its own task, so scrolling the row away doesn't cancel the lookup.
+        // Only a real answer is remembered: a failure isn't "not streaming".
+        let task = Task {
+            do {
+                let a = try await TMDB.availability(t.kind, id: t.id)
+                values.updateValue(a, forKey: t.key)
+                failed.remove(t.key)
+            } catch {
+                failed.insert(t.key)
+            }
+            inFlight[t.key] = nil
         }
+        inFlight[t.key] = task
+        await task.value
     }
 }
 
@@ -179,6 +189,8 @@ struct TitleRow: View {
             } else {
                 Text("Not streaming").font(.caption).foregroundStyle(.secondary)
             }
+        } else if cache.failed.contains(title.key) {
+            Text("Couldn't check").font(.caption).foregroundStyle(.secondary)
         }
     }
 }
@@ -226,7 +238,14 @@ struct TitleDetailView: View {
 
             switch cache.get(title) {
             case .none:
-                Section { ProgressView() }
+                Section {
+                    if cache.failed.contains(title.key) {
+                        Text("Couldn't check where this is streaming.").foregroundStyle(.secondary)
+                        Button("Try again") { Task { await cache.load(title) } }
+                    } else {
+                        ProgressView()
+                    }
+                }
             case .some(.none):
                 Section { Text("No streaming, rental or purchase options listed in the US.").foregroundStyle(.secondary) }
             case .some(.some(let a)):

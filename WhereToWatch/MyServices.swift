@@ -40,8 +40,7 @@ final class MyServices: ObservableObject {
     func toggle(_ p: TMDB.Provider) {
         if isSelected(p) { selected.removeAll { $0.providerId == p.providerId } } else { selected.append(p) }
         save()
-        let list = selected
-        Task { await HouseholdSync.shared.push(list) }
+        Task { await HouseholdSync.shared.servicesChanged() }
     }
 
     /// The family's shared list arrived from iCloud.

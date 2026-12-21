@@ -49,6 +49,32 @@ final class HouseholdSync: ObservableObject {
 
     // MARK: Pull / push
 
+    /// True while this device has changes iCloud hasn't accepted yet, such as
+    /// ones made offline. Kept across launches.
+    private var unsent: Bool {
+        get { UserDefaults.standard.bool(forKey: "servicesUnsent") }
+        set { UserDefaults.standard.set(newValue, forKey: "servicesUnsent") }
+    }
+    private var sending = false
+
+    /// Call after changing the list on this device.
+    func servicesChanged() async {
+        unsent = true
+        await sendUnsent()
+    }
+
+    /// Sends the current list, one upload at a time, until iCloud has the latest.
+    private func sendUnsent() async {
+        guard available, !sending else { return }
+        sending = true
+        defer { sending = false }
+        while unsent {
+            let list = MyServices.shared.selected
+            guard await push(list) else { return }
+            if MyServices.shared.selected == list { unsent = false }
+        }
+    }
+
     /// Picks up the shared list (call on launch and when the app comes forward).
     func pull() async {
         guard available else { return }
@@ -56,14 +82,24 @@ final class HouseholdSync: ObservableObject {
             // Joined someone else's list?
             let zones = try await container.sharedCloudDatabase.allRecordZones()
             if let z = zones.first(where: { $0.zoneID.zoneName == zoneName }) {
+                // Just joined: their list wins over whatever was here.
+                if joinedZoneID?.ownerName != z.zoneID.ownerName { unsent = false }
                 joinedZoneID = z.zoneID
             } else if joinedZoneID != nil {
                 joinedZoneID = nil   // the owner stopped sharing or removed you
             }
             isMember = joinedZoneID != nil
 
+            // Send changes made offline before anything can overwrite them.
+            if unsent {
+                await sendUnsent()
+                await refreshShareInfo()
+                return
+            }
+
             let record = try await activeDB.record(for: recordID)
-            if let json = record[field] as? String, let data = json.data(using: .utf8),
+            // `unsent` again: a service may have been tapped while that loaded.
+            if !unsent, let json = record[field] as? String, let data = json.data(using: .utf8),
                let list = try? JSONDecoder().decode([TMDB.Provider].self, from: data) {
                 MyServices.shared.replace(with: list)
             }
@@ -77,11 +113,13 @@ final class HouseholdSync: ObservableObject {
         }
     }
 
-    func push(_ list: [TMDB.Provider]) async {
+    /// Returns whether iCloud accepted the list.
+    @discardableResult
+    func push(_ list: [TMDB.Provider]) async -> Bool {
         guard available, let data = try? JSONEncoder().encode(list),
-              let json = String(data: data, encoding: .utf8) else { return }
+              let json = String(data: data, encoding: .utf8) else { return false }
         do {
-            if !isMember { try await ensureZone() }
+            if joinedZoneID == nil { try await ensureZone() }
             let record: CKRecord
             do {
                 record = try await activeDB.record(for: recordID)
@@ -89,10 +127,14 @@ final class HouseholdSync: ObservableObject {
                 record = CKRecord(recordType: "Services", recordID: recordID)
             }
             record[field] = json as CKRecordValue
-            _ = try await activeDB.modifyRecords(saving: [record], deleting: [], savePolicy: .changedKeys)
+            let (saved, _) = try await activeDB.modifyRecords(saving: [record], deleting: [], savePolicy: .changedKeys)
+            // A rejected record is reported here, not thrown by the call itself.
+            _ = try saved[record.recordID]?.get()
             status = nil
+            return true
         } catch {
             note(error)
+            return false
         }
     }
 
